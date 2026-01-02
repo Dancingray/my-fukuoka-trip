@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 福岡之旅 | Travel Plan</title>
+    
+    <!-- PWA Settings -->
+    <meta name="theme-color" content="#0d9488">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TravelPlan">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/201/201623.png">
+    
+    <!-- PWA Manifest (Data URI for Single File Portability) -->
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiMjAyNiBcdTdmOGZcdTlhZ冈cdTThNGNcdTcxZTYiLCJzaG9ydF9uYW1lIjoiXHU2NWM1XHU5MDRhXHU4YTBlIiwiZGVzY3JpcHRpb24iOiJcdTY1YzVcdTk0YVx1OWFkOEpTXHU1MjM2XHU0ZWQ4XHU1Yzg4XHU2NjA3XHU2M2ExXHU4YWNlQXBwIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI0YzRjRGNiIsInRoZW1lX2NvbG9yIjoiIzBkOTQ4OCIsInN0YXJ0X3VybCI6Ii4iLCJpY29ucyI6W3sic3JjIjoiaHR0cHM6Ly9jZG4taWNvbnXMcG5nLmZsYXRpY29uLmNvbS81MTIvMjAxLzIwMTYyMy5wbmciLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJzcmMiOiJodHRwczovL2Nkbi1pY29ucy1wbmcuZmxhdGljb24uY29tLzUxMi8yMDEvMjAxNjIzLnBuZyIsInNpemVzIjo1MTJ4NTEyIiwidHlwZSI6ImltYWdlL3BuZyJ9XX0=">
+
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif; background-color: #F3F4F6; overscroll-behavior-y: none; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fade-in-up 0.4s ease-out forwards; }
+        
+        /* Toast Animation */
+        .toast-enter-active, .toast-leave-active { transition: all 0.3s ease; }
+        .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(-20px); }
+
+        /* PWA Install Prompt Style */
+        .pwa-install-btn {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.39);
+        }
+
+        /* Timeline Styles */
+        .timeline-line {
+            position: absolute;
+            left: 27px;
+            top: 30px;
+            bottom: -20px;
+            width: 2px;
+            background-image: linear-gradient(to bottom, #cbd5e1 50%, rgba(255,255,255,0) 0%);
+            background-position: right;
+            background-size: 2px 10px;
+            background-repeat: repeat-y;
+            z-index: 0;
+        }
+
+        /* Image Zoom Animation */
+        .zoom-enter-active, .zoom-leave-active { transition: all 0.3s ease; }
+        .zoom-enter-from, .zoom-leave-to { opacity: 0; transform: scale(0.9); }
+    </style>
+</head>
+<body class="text-slate-700 h-screen flex flex-col overflow-hidden select-none">
+
+    <div id="app" class="flex flex-col h-full max-w-md mx-auto w-full bg-white shadow-2xl relative sm:rounded-xl sm:my-4 sm:h-[95vh] sm:border-4 sm:border-slate-100">
+
+        <!-- Header -->
+        <header class="bg-teal-600 text-white shrink-0 z-20 shadow-md pt-safe-top">
+            <div class="p-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <!-- 側邊欄選單按鈕 -->
+                    <button @click="showTripMenu = true" class="text-teal-100 hover:text-white transition">
+                        <i class="ph-bold ph-list text-2xl"></i>
+                    </button>
+                    <div class="overflow-hidden">
+                        <h1 class="text-xl font-bold tracking-wide flex items-center gap-2 truncate">
+                            {{ setup.destination || '旅遊計畫' }} <i class="ph-fill ph-airplane-tilt text-sm opacity-70"></i>
+                        </h1>
+                        <p class="text-xs text-teal-100 mt-0.5 font-light tracking-wider truncate">點擊下方日期切換行程</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- 儲存狀態指示燈 -->
+                    <div class="text-[10px] px-2 py-1 rounded-full flex items-center gap-1 transition-all duration-500"
+                         :class="{
+                             'bg-green-500/20 text-green-100': saveStatus === 'saved',
+                             'bg-yellow-500/20 text-yellow-100': saveStatus === 'saving',
+                             'bg-red-500/20 text-red-100': saveStatus === 'error'
+                         }">
+                        <i class="ph-bold" :class="{
+                            'ph-check': saveStatus === 'saved',
+                            'ph-spinner animate-spin': saveStatus === 'saving',
+                            'ph-warning': saveStatus === 'error'
+                        }"></i>
+                    </div>
+
+                    <!-- 翻譯功能按鈕 -->
+                    <button @click="viewMode = 'translate'" 
+                            :class="viewMode === 'translate' ? 'bg-white text-teal-700 shadow-sm' : 'bg-teal-500/30 text-teal-200 hover:bg-teal-500/50'"
+                            class="p-2.5 rounded-xl transition-all h-11 w-11 flex items-center justify-center border border-teal-500/30">
+                        <i class="ph-bold ph-translate text-xl"></i>
+                    </button>
+
+                    <div class="flex bg-teal-800/50 p-1 rounded-lg overflow-x-auto hide-scroll max-w-[160px] sm:max-w-none">
+                        <button @click="viewMode = 'plan'" :class="viewMode === 'plan' ? 'bg-white text-teal-700 shadow-sm' : 'text-teal-200'" class="p-2 rounded-md transition-all shrink-0"><i class="ph-bold ph-calendar-check text-lg"></i></button>
+                        <!-- 伴手禮頁面按鈕 -->
+                        <button @click="viewMode = 'gift'" :class="viewMode === 'gift' ? 'bg-white text-teal-700 shadow-sm' : 'text-teal-200'" class="p-2 rounded-md transition-all shrink-0"><i class="ph-bold ph-gift text-lg"></i></button>
+                        <!-- 行李清單按鈕 (New) -->
+                        <button @click="viewMode = 'packing'" :class="viewMode === 'packing' ? 'bg-white text-teal-700 shadow-sm' : 'text-teal-200'" class="p-2 rounded-md transition-all shrink-0"><i class="ph-bold ph-suitcase text-lg"></i></button>
+                        <button @click="viewMode = 'money'" :class="viewMode === 'money' ? 'bg-white text-teal-700 shadow-sm' : 'text-teal-200'" class="p-2 rounded-md transition-all shrink-0"><i class="ph-bold ph-currency-dollar text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div v-if="viewMode === 'plan'" class="flex overflow-x-auto hide-scroll px-2 pb-3 space-x-3 snap-x">
+                <div v-for="(day, index) in days" :key="index" @click="currentDayIdx = index" class="snap-center shrink-0 flex flex-col items-center justify-center w-16 h-16 rounded-xl cursor-pointer transition-all border-2" :class="currentDayIdx === index ? 'bg-white text-teal-600 border-white shadow-lg scale-105' : 'bg-teal-500/50 text-teal-100 border-transparent hover:bg-teal-500'">
+                    <span class="text-xs font-medium opacity-80">{{ day.shortDate }}</span>
+                    <span class="text-lg font-bold">D{{ index + 1 }}</span>
+                </div>
+                <button @click="addDay" class="shrink-0 w-12 h-16 rounded-xl flex items-center justify-center border-2 border-teal-400 border-dashed text-teal-200 hover:text-white hover:border-white transition"><i class="ph-bold ph-plus"></i></button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-slate-50 relative hide-scroll">
+            
+            <!-- 行程表 (Plan View) -->
+            <transition name="fade" mode="out-in">
+                <div v-if="viewMode === 'plan'" :key="currentDayIdx" class="p-4 pb-24">
+                    
+                    <!-- 日期與模式切換 Header -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm mb-4 border border-slate-100 flex justify-between items-start">
+                        <div class="flex-1 relative pt-0.5">
+                            <div v-if="!isDynamicMode">
+                                <input type="date" :value="currentDay.fullDate" @change="updateDate($event, currentDay)" class="absolute top-0 left-0 w-40 h-8 opacity-0 z-20 cursor-pointer">
+                                <input v-model="currentDay.date" class="text-xl font-bold text-slate-800 bg-transparent border-none p-0 focus:ring-0 w-full relative z-10 pointer-events-none" placeholder="Day 1 (點擊設定)">
+                                <input v-model="currentDay.title" class="text-sm text-slate-500 bg-transparent border-b border-dashed border-slate-300 focus:border-teal-500 focus:outline-none w-full mt-1" placeholder="輸入當日主題">
+                            </div>
+                            <div v-else>
+                                <div class="text-xl font-bold text-slate-800">{{ currentDay.date }}</div>
+                                <div class="text-sm text-teal-600 font-bold mt-1">{{ currentDay.title || '今日行程' }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col items-end gap-2 pl-2">
+                            <button @click="isDynamicMode = !isDynamicMode" 
+                                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm border"
+                                    :class="isDynamicMode ? 'bg-teal-50 text-teal-600 border-teal-200' : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'">
+                                <i class="ph-bold" :class="isDynamicMode ? 'ph-eye' : 'ph-pencil-simple'"></i>
+                                {{ isDynamicMode ? '檢視中' : '編輯中' }}
+                            </button>
+                            <div v-if="weatherDisplay" class="text-right">
+                                <div class="flex items-center justify-end gap-1 text-indigo-600">
+                                    <i :class="['ph-duotone', weatherDisplay.icon, 'text-lg']"></i>
+                                    <span class="text-lg font-bold font-mono whitespace-nowrap">{{ weatherDisplay.temp }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 航班卡片 (僅編輯模式或有航班時顯示) -->
+                    <div class="mb-6" v-if="!isDynamicMode || currentDay.flight">
+                        <div v-if="currentDay.flight" class="relative bg-gradient-to-r from-blue-600 to-teal-500 rounded-2xl text-white shadow-lg overflow-hidden">
+                            <div class="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-slate-50 rounded-full z-10"></div>
+                            <div class="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-slate-50 rounded-full z-10"></div>
+                            <div class="p-4 relative z-0">
+                                <button v-if="!isDynamicMode" @click="toggleFlightCard" class="absolute top-2 right-2 text-white/50 hover:text-white hover:bg-white/20 rounded-full p-1 transition"><i class="ph-bold ph-x"></i></button>
+                                <div class="flex justify-between items-center mb-1 pt-2">
+                                    <div class="flex flex-col items-center w-1/3">
+                                        <div v-if="!isDynamicMode">
+                                            <input v-model="currentDay.flight.startTime" type="time" class="text-2xl font-black bg-transparent border-b border-white/30 w-full text-center text-white placeholder-white/50 focus:outline-none focus:border-white font-mono p-0">
+                                        </div>
+                                        <div v-else class="text-2xl font-black font-mono">{{ currentDay.flight.startTime }}</div>
+                                        <div class="text-[9px] opacity-60 mt-1">起飛</div>
+                                        <div v-if="!isDynamicMode">
+                                            <input v-model="currentDay.flight.startAirport" class="text-sm font-bold opacity-90 bg-transparent border-none text-center w-full text-teal-100 placeholder-white/50 focus:ring-0 uppercase p-0" placeholder="TPE">
+                                        </div>
+                                        <div v-else class="text-sm font-bold opacity-90 uppercase">{{ currentDay.flight.startAirport }}</div>
+                                    </div>
+                                    <div class="flex flex-col items-center justify-center w-1/3 px-2">
+                                        <i class="ph-fill ph-airplane text-2xl mb-1 transform rotate-90"></i>
+                                        <div v-if="!isDynamicMode">
+                                            <input v-model="currentDay.flight.number" class="text-[10px] font-mono tracking-widest opacity-80 bg-transparent border-none text-center w-full text-white placeholder-white/50 focus:ring-0 uppercase p-0" placeholder="BR198">
+                                        </div>
+                                        <div v-else class="text-[10px] font-mono tracking-widest opacity-80 uppercase">{{ currentDay.flight.number }}</div>
+                                        <div class="w-full h-0.5 bg-white/30 rounded-full mt-1"></div>
+                                    </div>
+                                    <div class="flex flex-col items-center w-1/3">
+                                        <div v-if="!isDynamicMode">
+                                            <input v-model="currentDay.flight.endTime" type="time" class="text-2xl font-black bg-transparent border-b border-white/30 w-full text-center text-white placeholder-white/50 focus:outline-none focus:border-white font-mono p-0">
+                                        </div>
+                                        <div v-else class="text-2xl font-black font-mono">{{ currentDay.flight.endTime }}</div>
+                                        <div class="relative w-full mt-0.5 text-center">
+                                            <div v-if="currentDay.flight.arrivalOffset != 0" class="inline-block bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded shadow font-bold">
+                                                {{ currentDay.flight.arrivalOffset > 0 ? '+1' : '-1' }}
+                                            </div>
+                                            <div v-else-if="!isDynamicMode">
+                                                 <select v-model="currentDay.flight.arrivalOffset" class="appearance-none bg-black/20 text-white text-[9px] rounded border-none w-full py-0.5 px-1 text-center focus:ring-0 cursor-pointer hover:bg-black/30">
+                                                    <option value="0" class="text-slate-800">同日</option>
+                                                    <option value="1" class="text-slate-800">+1</option>
+                                                    <option value="-1" class="text-slate-800">-1</option>
+                                                </select>
+                                            </div>
+                                            <div v-else class="text-[9px] opacity-60">抵達</div>
+                                        </div>
+                                        <div v-if="!isDynamicMode">
+                                            <input v-model="currentDay.flight.endAirport" class="text-sm font-bold opacity-90 bg-transparent border-none text-center w-full text-teal-100 placeholder-white/50 focus:ring-0 uppercase p-0" placeholder="NRT">
+                                        </div>
+                                        <div v-else class="text-sm font-bold opacity-90 uppercase">{{ currentDay.flight.endAirport }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button v-else-if="!isDynamicMode" @click="toggleFlightCard" class="w-full py-3 border-2 border-dashed border-slate-300 rounded-2xl text-slate-400 hover:border-teal-400 hover:text-teal-500 hover:bg-teal-50/50 transition flex items-center justify-center gap-2 group">
+                            <i class="ph-bold ph-airplane-tilt text-lg group-hover:scale-110 transition-transform"></i>
+                            <span class="text-sm font-bold">新增當日航班資訊</span>
+                        </button>
+                    </div>
+
+                    <!-- 列表容器：根據模式切換內容 -->
+                    <!-- ... (Same as previous, using getDotColor) ... -->
+                    <div v-if="!isDynamicMode" class="relative pl-4 border-l-2 border-teal-100 space-y-8 animate-fade-in">
+                        <div v-for="(item, idx) in currentDay.items" :key="idx" class="relative group">
+                            <div class="absolute -left-[21px] top-3 w-3 h-3 rounded-full border-2 border-white shadow-sm" :class="getDotColor(item.type)"></div>
+                            <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                                <div class="flex flex-col gap-2">
+                                    <div class="flex items-start gap-3">
+                                        <div class="flex flex-col items-center w-20 shrink-0 gap-2">
+                                            <div class="relative flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-xl p-1 w-full h-16 cursor-pointer hover:bg-teal-50 hover:border-teal-200 transition group/time overflow-hidden">
+                                                <input v-model="item.time" type="time" class="w-full h-full bg-transparent text-center font-bold text-slate-700 focus:outline-none font-mono text-lg z-10">
+                                            </div>
+                                            <select v-model="item.type" class="text-[10px] bg-white border border-slate-200 rounded-md py-1 px-1 w-full text-center">
+                                                <option value="spot">📍 景點</option>
+                                                <option value="food">🍴 美食</option>
+                                                <option value="shop">🛍️ 購物</option>
+                                                <option value="transport">🚇 交通</option>
+                                                <option value="sleep">🛌 住宿</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex-1 min-w-0 pt-1">
+                                            <input v-model="item.activity" class="block w-full font-bold text-slate-800 bg-transparent border-none p-0 focus:ring-0" placeholder="行程名稱...">
+                                            <div class="flex items-center gap-1 mt-1">
+                                                <i class="ph-fill ph-map-pin text-teal-400 text-xs"></i>
+                                                <input v-model="item.location" class="flex-1 text-xs text-slate-500 bg-transparent border-none p-0 focus:ring-0 truncate" placeholder="輸入地點 (例如: 新宿)">
+                                            </div>
+                                            <div class="flex items-center gap-1 mt-1">
+                                                <i class="ph-bold ph-info text-orange-400 text-xs"></i>
+                                                <input v-model="item.note" class="flex-1 text-xs text-orange-600/90 bg-transparent border-none p-0 focus:ring-0 truncate" placeholder="備註">
+                                            </div>
+                                            
+                                            <div class="mt-2.5 pt-2 border-t border-slate-100/80">
+                                                <div v-for="(sub, sIdx) in item.subItems" :key="sIdx" class="flex items-center gap-1 mb-1 group/sub">
+                                                    <div class="w-1 h-1 rounded-full bg-slate-300 shrink-0"></div>
+                                                    <input v-model="sub.text" class="flex-1 text-xs bg-slate-50 border-none rounded px-2 py-1 text-slate-600 focus:ring-1 focus:ring-teal-200" placeholder="輸入店家/細項...">
+                                                    <button @click="item.subItems.splice(sIdx, 1)" class="opacity-0 group-hover/sub:opacity-100 text-slate-300 hover:text-red-400 px-1 transition"><i class="ph-bold ph-x"></i></button>
+                                                </div>
+                                                <button @click="if(!item.subItems) item.subItems=[]; item.subItems.push({text:''})" class="text-[10px] text-teal-500 hover:text-teal-700 flex items-center gap-1 mt-1 py-1 px-1 rounded hover:bg-teal-50 transition w-fit">
+                                                    <i class="ph-bold ph-plus-circle"></i> 新增細項
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-col gap-1 items-center justify-center pl-1">
+                                            <button @click="moveItem(idx, -1)" v-if="idx > 0" class="text-slate-300 hover:text-teal-500 p-1.5 rounded transition" title="上移"><i class="ph-bold ph-caret-up"></i></button>
+                                            <button @click="moveItem(idx, 1)" v-if="idx < currentDay.items.length - 1" class="text-slate-300 hover:text-teal-500 p-1.5 rounded transition" title="下移"><i class="ph-bold ph-caret-down"></i></button>
+                                            <a :href="getGoogleMapLink(item.location)" target="_blank" class="text-teal-500 hover:bg-teal-50 p-1.5 rounded transition"><i class="ph-bold ph-navigation-arrow"></i></a>
+                                            <button @click="removeItem(idx)" class="text-red-300 hover:text-red-500 p-1.5 rounded transition"><i class="ph-bold ph-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div v-if="['food', 'spot', 'transport'].includes(item.type)" class="p-2 rounded-lg border mt-1" :class="{'bg-orange-50 border-orange-100/50': item.type === 'food', 'bg-teal-50 border-teal-100/50': item.type === 'spot', 'bg-blue-50 border-blue-100/50': item.type === 'transport'}">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <p class="text-[10px] font-bold flex items-center gap-1" :class="{'text-orange-400': item.type === 'food', 'text-teal-500': item.type === 'spot', 'text-blue-500': item.type === 'transport'}">
+                                                <i class="ph-fill" :class="{'ph-fork-knife': item.type === 'food', 'ph-mountains': item.type === 'spot', 'ph-train': item.type === 'transport'}"></i>
+                                                {{ item.type === 'food' ? '美食推薦' : (item.type === 'spot' ? '附近景點' : '交通搜尋') }}
+                                            </p>
+                                            <button @click="searchNearby(item, idx)" class="text-[10px] bg-white px-2 py-0.5 rounded border shadow-sm flex items-center gap-1 transition" :class="{'text-orange-600 border-orange-100 hover:text-orange-800': item.type === 'food', 'text-teal-600 border-teal-100 hover:text-teal-800': item.type === 'spot', 'text-blue-600 border-blue-100 hover:text-blue-800': item.type === 'transport'}" :disabled="!item.location">
+                                                <i v-if="isSearchingRecs && searchTargetIndex === `${currentDayIdx}-${idx}`" class="ph-bold ph-spinner animate-spin"></i>
+                                                <i v-else class="ph-bold ph-magnifying-glass"></i> 搜尋
+                                            </button>
+                                        </div>
+                                        <div v-if="recommendationsMap[`${currentDayIdx}-${idx}`] && recommendationsMap[`${currentDayIdx}-${idx}`].length > 0" class="flex flex-wrap gap-2 mt-1">
+                                            <button v-for="rec in recommendationsMap[`${currentDayIdx}-${idx}`]" :key="rec.name" @click="applyRecommendation(item, rec)" class="text-[10px] px-2 py-1.5 bg-white border rounded-lg transition shadow-sm flex flex-col items-start gap-0.5 max-w-[120px] truncate" :class="{'text-slate-600 border-orange-200 hover:bg-orange-500 hover:text-white hover:border-orange-500': item.type === 'food', 'text-slate-600 border-teal-200 hover:bg-teal-500 hover:text-white hover:border-teal-500': item.type === 'spot', 'text-slate-600 border-blue-200 hover:bg-blue-500 hover:text-white hover:border-blue-500': item.type === 'transport'}">
+                                                <span class="font-bold truncate w-full text-left">{{ rec.name }}</span>
+                                            </button>
+                                        </div>
+                                        <div v-else-if="!item.location" class="text-[9px] text-slate-400 italic">請先輸入地點，再點擊搜尋</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button @click="addItem" class="flex-1 flex items-center justify-center gap-2 text-white bg-teal-500 hover:bg-teal-600 text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+                                <i class="ph-bold ph-plus-circle"></i> 新增行程
+                            </button>
+                            <button @click="sortItems" class="flex items-center justify-center gap-2 text-teal-600 bg-teal-50 hover:bg-teal-100 text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm border border-teal-200 transition" title="依時間重新排序所有行程">
+                                <i class="ph-bold ph-hourglass-high"></i> 按時間排序
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 動態檢視模式 (Timeline) -->
+                    <div v-else class="relative space-y-6 px-2 animate-fade-in pb-10">
+                        <!-- ... (Timeline View) ... -->
+                        <div v-for="(item, idx) in currentDay.items" :key="idx" class="relative flex gap-4">
+                            <div class="w-12 text-right pt-2 shrink-0">
+                                <span class="block text-lg font-bold text-slate-700 font-mono leading-none">{{ item.time || '--:--' }}</span>
+                                <span class="text-[10px] text-slate-400 uppercase">{{ getTimePeriod(item.time) }}</span>
+                            </div>
+                            <div class="relative flex flex-col items-center">
+                                <div class="w-4 h-4 rounded-full border-2 bg-white z-10 mt-2.5 shrink-0" :class="{'border-orange-400': item.type === 'food', 'border-pink-400': item.type === 'shop', 'border-blue-500': item.type === 'flight' || item.type === 'transport', 'border-indigo-400': item.type === 'sleep', 'border-teal-500': item.type === 'spot'}"></div>
+                                <div v-if="idx !== currentDay.items.length - 1" class="timeline-line"></div>
+                            </div>
+                            <div class="flex-1 bg-white rounded-xl p-3 shadow-sm border border-slate-100 flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-xl" :class="{'bg-orange-100 text-orange-500': item.type === 'food', 'bg-pink-100 text-pink-500': item.type === 'shop', 'bg-blue-100 text-blue-500': item.type === 'flight' || item.type === 'transport', 'bg-indigo-100 text-indigo-500': item.type === 'sleep', 'bg-teal-100 text-teal-500': item.type === 'spot'}">
+                                    <i class="ph-fill" :class="{'ph-fork-knife': item.type === 'food', 'ph-shopping-bag': item.type === 'shop', 'ph-train': item.type === 'transport', 'ph-airplane': item.type === 'flight', 'ph-bed': item.type === 'sleep', 'ph-map-pin': item.type === 'spot'}"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-bold text-slate-800 text-lg leading-tight">{{ item.activity }}</div>
+                                    <div v-if="item.location" class="flex items-center gap-1 text-xs text-slate-500 mt-1">
+                                        <i class="ph-fill ph-map-pin text-teal-500"></i>
+                                        <a :href="getGoogleMapLink(item.location)" target="_blank" class="hover:underline truncate">{{ item.location }}</a>
+                                    </div>
+                                    <div v-if="item.note" class="mt-2 text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded inline-block">{{ item.note }}</div>
+                                    <ul v-if="item.subItems && item.subItems.length" class="mt-3 space-y-1">
+                                        <li v-for="(sub, sIdx) in item.subItems" :key="sIdx" class="flex items-start gap-2 text-sm text-slate-600">
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-300 mt-1.5 shrink-0"></div>
+                                            <span>{{ sub.text }}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="currentDay.items.length === 0" class="text-center text-slate-400 py-10">
+                            <i class="ph-duotone ph-calendar-blank text-4xl mb-2 opacity-50"></i>
+                            <p>尚無行程，切換至編輯模式新增</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 pt-6 border-t border-slate-200 text-center" v-if="!isDynamicMode">
+                        <button @click="removeCurrentDay" class="text-xs text-red-300 hover:text-red-500 flex items-center justify-center gap-1 mx-auto"><i class="ph-bold ph-trash"></i> 刪除這一天</button>
+                    </div>
+                </div>
+            </transition>
+            <!-- ... (Rest of the views) ... -->
+             <div v-if="viewMode === 'gift'" class="p-4 pb-24">
+                <!-- ... (Gift view content) ... -->
+                <div class="bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-2xl p-6 shadow-lg mb-6 relative overflow-hidden">
+                    <i class="ph-duotone ph-gift absolute -right-4 -bottom-4 text-9xl text-white/20 transform rotate-12"></i>
+                    <h2 class="text-2xl font-bold mb-1">伴手禮清單</h2>
+                    <p class="text-pink-100 text-xs mb-4">別忘了買給親朋好友的禮物！</p>
+                    <div class="inline-flex items-center gap-2 bg-white/20 rounded-lg px-3 py-1.5 backdrop-blur-sm">
+                        <span class="text-xs text-pink-100">預估總額</span>
+                        <span class="font-bold font-mono text-lg">{{ currencySymbol }}{{ souvenirs.reduce((sum, s) => sum + (s.price || 0), 0).toLocaleString() }}</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-slate-100">
+                    <div class="mb-3">
+                        <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase tracking-wider">禮物名稱</label>
+                        <div class="flex gap-2">
+                             <input v-model="newSouvenir.name" placeholder="例如: 福砂屋長崎蛋糕" class="flex-1 bg-slate-50 border-none rounded-lg text-sm px-3 py-2 focus:ring-2 focus:ring-pink-500">
+                             <button @click="$refs.giftImageInput.click()" class="bg-slate-100 text-slate-500 hover:bg-pink-100 hover:text-pink-500 w-10 h-10 rounded-lg flex items-center justify-center transition">
+                                 <i class="ph-bold ph-camera"></i>
+                             </button>
+                             <input type="file" ref="giftImageInput" class="hidden" accept="image/*" @change="handleImageUpload">
+                        </div>
+                        <div v-if="newSouvenir.image" class="mt-2 relative inline-block">
+                             <img :src="newSouvenir.image" class="w-16 h-16 object-cover rounded-lg border border-slate-200">
+                             <button @click="newSouvenir.image = null" class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]"><i class="ph-bold ph-x"></i></button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mb-3">
+                        <div class="w-1/3">
+                            <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase tracking-wider">價格</label>
+                            <input v-model.number="newSouvenir.price" type="number" :placeholder="currencySymbol" class="w-full bg-slate-50 border-none rounded-lg text-sm px-3 py-2 font-mono text-center">
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-[10px] text-slate-400 font-bold mb-1 uppercase tracking-wider">購買地點</label>
+                            <input v-model="newSouvenir.location" placeholder="例如: 機場" class="w-full bg-slate-50 border-none rounded-lg text-sm px-3 py-2">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <input v-model="newSouvenir.note" placeholder="備註 (送給誰? 數量?)" class="w-full bg-slate-50 border-none rounded-lg text-xs px-3 py-2 text-slate-500">
+                    </div>
+                    <button @click="addSouvenir" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-plus-circle"></i> 加入清單
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div v-for="(item, idx) in souvenirs" :key="idx" class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex justify-between items-start group">
+                        <div v-if="item.image" class="w-16 h-16 shrink-0 mr-3 rounded-lg overflow-hidden border border-slate-100 cursor-pointer" @click="viewImage = item.image">
+                            <img :src="item.image" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0 pr-2">
+                            <div class="font-bold text-slate-700 truncate">{{ item.name }}</div>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span v-if="item.location" class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                    <i class="ph-fill ph-map-pin"></i> {{ item.location }}
+                                </span>
+                                <span v-if="item.note" class="text-[10px] text-pink-400 flex items-center gap-1">
+                                    <i class="ph-fill ph-heart"></i> {{ item.note }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="font-bold font-mono text-pink-600">{{ currencySymbol }}{{ (item.price || 0).toLocaleString() }}</span>
+                            <button @click="removeSouvenir(idx)" class="text-slate-300 hover:text-red-400 p-1"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+                    <div v-if="souvenirs.length === 0" class="text-center text-slate-400 text-sm py-8">
+                        <i class="ph-duotone ph-shopping-bag-open text-4xl mb-2 opacity-50"></i>
+                        <p>還沒有想買的東西</p>
+                    </div>
+                </div>
+                
+                <transition name="zoom">
+                    <div v-if="viewImage" class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" @click="viewImage = null">
+                         <img :src="viewImage" class="max-w-full max-h-full rounded-lg shadow-2xl">
+                         <button class="absolute top-4 right-4 text-white/50 hover:text-white"><i class="ph-bold ph-x text-2xl"></i></button>
+                    </div>
+                </transition>
+            </div>
+
+            <div v-if="viewMode === 'packing'" class="p-4 pb-24">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-2xl p-6 shadow-lg mb-6 relative overflow-hidden">
+                    <i class="ph-duotone ph-suitcase absolute -right-2 -bottom-4 text-9xl text-white/20 transform rotate-12"></i>
+                    <h2 class="text-2xl font-bold mb-1">行李清單</h2>
+                    <p class="text-blue-100 text-xs mb-4">整理行李不再丟三落四！</p>
+                    
+                    <!-- Progress Bar -->
+                    <div class="relative pt-1">
+                        <div class="flex mb-2 items-center justify-between">
+                            <div><span class="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-blue-600 bg-blue-200">打包進度</span></div>
+                            <div class="text-right"><span class="text-xs font-semibold inline-block text-blue-200">{{ packingProgress }}%</span></div>
+                        </div>
+                        <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-blue-200/30">
+                            <div :style="{ width: packingProgress + '%' }" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-white transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新增物品 -->
+                <div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-slate-100">
+                    <div class="flex gap-2 mb-2">
+                        <input v-model="newPackingItem.text" placeholder="物品名稱 (例如: 變壓器)" class="flex-1 bg-slate-50 border-none rounded-lg text-sm px-3 py-2">
+                        <select v-model="newPackingItem.category" class="bg-slate-50 border-none rounded-lg text-xs font-bold px-2 py-2 w-24 text-slate-600">
+                            <option v-for="cat in packingCategories" :value="cat">{{ cat }}</option>
+                        </select>
+                    </div>
+                    <button @click="addPackingItem" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-plus-circle"></i> 加入清單
+                    </button>
+                </div>
+
+                <!-- 物品列表 (分組顯示) -->
+                <div class="space-y-4">
+                    <div v-for="cat in activePackingCategories" :key="cat" class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-sm text-slate-700">{{ cat }}</h3>
+                            <span class="text-[10px] text-slate-400">{{ packingList.filter(i => i.category === cat && i.checked).length }} / {{ packingList.filter(i => i.category === cat).length }}</span>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            <div v-for="(item, idx) in packingList.filter(i => i.category === cat)" :key="item.id" 
+                                 class="px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition cursor-pointer"
+                                 @click="togglePackingItem(item)">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors"
+                                         :class="item.checked ? 'bg-indigo-500 border-indigo-500' : 'border-slate-300'">
+                                        <i v-if="item.checked" class="ph-bold ph-check text-white text-xs"></i>
+                                    </div>
+                                    <span class="text-sm transition-all" :class="item.checked ? 'text-slate-400 line-through' : 'text-slate-700'">{{ item.text }}</span>
+                                </div>
+                                <button @click.stop="removePackingItem(item.id)" class="text-slate-300 hover:text-red-400 p-1"><i class="ph-bold ph-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="viewMode === 'money'" class="p-4 pb-24">
+                <!-- ... Money content ... -->
+                <div class="bg-teal-600 text-white rounded-2xl p-6 shadow-lg mb-6 text-center relative">
+                    <div class="absolute top-4 right-4 flex flex-col items-end">
+                        <label class="text-[10px] text-teal-200 mb-1">匯率 ({{ currencyLabel }})</label>
+                        <input v-model.number="exchangeRate" type="number" step="0.001" class="w-16 text-right text-xs text-teal-900 rounded px-1 py-0.5">
+                    </div>
+                    <div class="text-sm opacity-80 mb-1">總支出 Total</div>
+                    <div class="text-4xl font-bold font-mono">{{ currencySymbol }} {{ totalExpense.toLocaleString() }}</div>
+                    <div class="text-lg font-bold text-teal-200 mt-1">≈ NT$ {{ Math.round(totalExpense * exchangeRate).toLocaleString() }}</div>
+                    
+                    <button @click="showSettlementModal = true" class="mt-4 w-full bg-white/20 hover:bg-white/30 text-white border border-white/40 rounded-xl py-2 font-bold text-sm flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-scroll"></i> 查看最終結算報告
+                    </button>
+                </div>
+                
+                <div class="mb-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                    <div class="text-xs font-bold text-slate-400 mb-2">分帳成員 (用逗號分隔)</div>
+                    <input v-model="participantsStr" @change="updateParticipants" class="w-full text-sm bg-slate-50 rounded px-2 py-1 border border-slate-200" placeholder="例如: 我, 朋友A, 朋友B">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2 mb-6">
+                    <div v-for="p in participants" :key="p" class="bg-white p-3 rounded-xl border border-slate-100 text-center shadow-sm">
+                        <div class="text-xs text-slate-400 mb-1">{{ p }} 墊付</div>
+                        <div class="text-sm font-bold text-teal-600">{{ currencySymbol }}{{ paidByPerson[p]?.toLocaleString() || 0 }}</div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-slate-100">
+                    <div class="flex gap-2 mb-2">
+                        <input v-model="newExpense.item" placeholder="消費項目" class="flex-1 bg-slate-50 border-none rounded-lg text-sm px-3 py-2">
+                        <div class="flex items-center gap-1 shrink-0 bg-slate-50 rounded-lg px-2 border border-slate-100">
+                            <span class="text-[10px] text-slate-400">由</span>
+                            <select v-model="newExpense.payer" class="bg-transparent border-none text-sm font-bold text-teal-700 focus:ring-0 p-1 w-16">
+                                <option v-for="p in participants" :value="p">{{ p }}</option>
+                            </select>
+                            <span class="text-[10px] text-slate-400">付</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2 mb-2">
+                        <input v-model.number="newExpense.amount" type="number" :placeholder="currencySymbol + ' 金額'" class="flex-1 bg-slate-50 border-none rounded-lg text-sm pl-3 pr-3 py-2 font-mono">
+                        <select v-model="newExpense.type" class="bg-slate-50 border-none rounded-lg text-xs font-bold px-2 py-2 w-20 text-center" :class="newExpense.type === 'split' ? 'text-teal-600' : 'text-orange-500'">
+                            <option value="split">⚡ 平分</option>
+                            <option value="advance">👤 幫墊</option>
+                        </select>
+                    </div>
+
+                    <div v-if="newExpense.type === 'advance'" class="flex items-center gap-2 mb-3 bg-orange-50 p-2 rounded-lg border border-orange-100 animate-fade-in">
+                        <span class="text-xs text-orange-400 font-bold shrink-0">幫誰墊錢?</span>
+                        <select v-model="newExpense.forWhom" class="flex-1 bg-white border border-orange-200 text-sm rounded px-2 py-1 focus:ring-1 focus:ring-orange-300">
+                            <option value="" disabled>請選擇對象</option>
+                            <option v-for="p in participants" :value="p">{{ p }}</option>
+                        </select>
+                    </div>
+
+                    <button @click="addExpense" class="w-full bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-lg font-bold transition flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-plus-circle"></i> 加入記帳
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div v-for="(exp, idx) in expenses" :key="idx" class="flex justify-between items-center bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0" :class="exp.type === 'advance' ? 'bg-orange-100 text-orange-600' : 'bg-teal-50 text-teal-600'">
+                                {{ exp.payer.charAt(0) }}
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="font-bold text-slate-700 text-sm truncate">{{ exp.item }}</div>
+                                <div class="text-[10px] text-slate-400 flex items-center gap-1">
+                                    <span v-if="exp.type === 'advance'" class="text-orange-400 flex items-center gap-0.5">
+                                        幫 {{ exp.forWhom }} 墊
+                                    </span>
+                                    <span v-else class="text-teal-500">全員平分</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="font-mono font-bold text-slate-700">{{ currencySymbol }}{{ exp.amount.toLocaleString() }}</span>
+                            <button @click="removeExpense(idx)" class="text-slate-300 hover:text-red-400"><i class="ph-fill ph-x-circle"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 翻譯功能 (保持不變) -->
+            <div v-if="viewMode === 'translate'" class="p-6 h-full flex flex-col justify-center items-center pb-32">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Google 翻譯捷徑</h2>
+                    <p class="text-sm text-slate-400">請選擇您需要的翻譯模式</p>
+                </div>
+                <div class="w-full mb-4">
+                    <a href="https://translate.google.com/?op=images" target="_blank" class="block w-full">
+                        <button class="w-full bg-gradient-to-br from-orange-400 to-red-500 text-white rounded-2xl p-6 shadow-lg active:scale-95 transition-transform relative overflow-hidden group">
+                            <div class="relative z-10 flex items-center justify-between">
+                                <div class="text-left"><div class="text-xs opacity-80 mb-1 tracking-wider">菜單 / 看板</div><div class="text-2xl font-bold">照相翻譯 <i class="ph-bold ph-camera text-sm"></i></div></div>
+                                <i class="ph-duotone ph-camera-plus text-3xl opacity-60 group-hover:opacity-100"></i>
+                            </div>
+                        </button>
+                    </a>
+                </div>
+                <div class="w-full mb-4">
+                    <a :href="`https://translate.google.com/?sl=zh-TW&tl=${setup.langCode}&op=translate`" target="_blank" class="block w-full">
+                        <button class="w-full bg-gradient-to-br from-indigo-500 to-blue-600 text-white rounded-2xl p-6 shadow-lg active:scale-95 transition-transform relative overflow-hidden group">
+                            <div class="relative z-10 flex items-center justify-between">
+                                <div class="text-left"><div class="text-xs opacity-80 mb-1 tracking-wider">我說中文 (轉{{ setup.langName }})</div><div class="text-2xl font-bold">CH <i class="ph-bold ph-arrow-right text-sm"></i> {{ setup.langCode.toUpperCase() }}</div></div>
+                                <i class="ph-duotone ph-arrow-square-out text-3xl opacity-60 group-hover:opacity-100"></i>
+                            </div>
+                        </button>
+                    </a>
+                </div>
+                <div class="w-full">
+                    <a :href="`https://translate.google.com/?sl=${setup.langCode}&tl=zh-TW&op=translate`" target="_blank" class="block w-full">
+                        <button class="w-full bg-white border-2 border-slate-200 text-slate-700 rounded-2xl p-6 shadow-sm active:scale-95 transition-transform relative overflow-hidden group hover:border-indigo-300">
+                            <div class="relative z-10 flex items-center justify-between">
+                                <div class="text-left"><div class="text-xs text-slate-400 mb-1 tracking-wider">對方說{{ setup.langName }} (轉中文)</div><div class="text-2xl font-bold font-jp">{{ setup.langCode.toUpperCase() }} <i class="ph-bold ph-arrow-right text-sm"></i> CH</div></div>
+                                <i class="ph-duotone ph-arrow-square-out text-3xl text-slate-300 group-hover:text-indigo-500 transition-colors"></i>
+                            </div>
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </main>
+        
+        <!-- ... (Side menu, modals, etc. remain the same) ... -->
+        <!-- 側邊欄 (旅程選單) -->
+        <transition name="slide">
+            <div v-if="showTripMenu" class="fixed inset-0 z-50 flex">
+                <div class="bg-white w-4/5 max-w-xs h-full shadow-2xl flex flex-col relative z-50 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-slate-800">我的旅程</h2>
+                        <button @click="showTripMenu = false" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
+                    </div>
+
+                    <!-- PWA 安裝按鈕 -->
+                    <button v-if="installPrompt" @click="installApp" class="pwa-install-btn w-full py-3 mb-4 rounded-xl font-bold flex items-center justify-center gap-2 animate-bounce">
+                        <i class="ph-bold ph-download-simple text-xl"></i> 安裝 App 到手機
+                    </button>
+
+                    <button @click="createNewTrip" class="w-full py-3 mb-6 border-2 border-dashed border-teal-400 text-teal-600 rounded-xl font-bold hover:bg-teal-50 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-plus-circle"></i> 建立新旅程
+                    </button>
+                    <div class="flex-1 overflow-y-auto space-y-3 hide-scroll">
+                        <div v-for="trip in tripList" :key="trip.id" 
+                             @click="switchTrip(trip.id)"
+                             class="p-4 rounded-xl border transition cursor-pointer relative group"
+                             :class="currentTripId === trip.id ? 'bg-teal-50 border-teal-500 shadow-sm' : 'bg-slate-50 border-transparent hover:bg-slate-100'">
+                            <div class="font-bold text-slate-800">{{ trip.destination || '未命名行程' }}</div>
+                            <div class="text-xs text-slate-400 mt-1">{{ trip.startDate }} • {{ trip.daysCount }} 天</div>
+                            <!-- 匯出按鈕 -->
+                            <button @click.stop="exportTrip(trip)" class="absolute right-10 top-3 text-slate-300 hover:text-teal-600 p-1" title="匯出行程文字">
+                                <i class="ph-bold ph-export"></i>
+                            </button>
+                            <button v-if="tripList.length > 1" @click.stop="deleteTrip(trip.id)" class="absolute right-3 top-3 text-slate-300 hover:text-red-500 p-1"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- 備份與還原 -->
+                    <div class="mt-auto border-t border-slate-100 pt-4">
+                        <div class="text-xs font-bold text-slate-400 mb-2">資料管理 (備份/還原)</div>
+                        <div class="bg-yellow-50 p-2 rounded-lg text-[10px] text-yellow-700 mb-2 border border-yellow-100">
+                             ⚠️ 注意：本 App 資料僅儲存於此裝置。若要換手機使用，請先「備份」成檔案，再到新手機「還原」。
+                        </div>
+                        <div class="flex gap-2">
+                            <button @click="downloadBackup" class="flex-1 py-2 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold flex items-center justify-center gap-1 hover:bg-slate-200">
+                                <i class="ph-bold ph-download"></i> 備份
+                            </button>
+                            <button @click="triggerRestore" class="flex-1 py-2 bg-slate-100 text-slate-600 rounded-lg text-xs font-bold flex items-center justify-center gap-1 hover:bg-slate-200">
+                                <i class="ph-bold ph-upload"></i> 還原
+                            </button>
+                            <input type="file" ref="fileInput" class="hidden" accept=".json" @change="restoreBackup">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1 bg-black/50 backdrop-blur-sm z-40" @click="showTripMenu = false"></div>
+            </div>
+        </transition>
+
+        <!-- 結算報告 Modal -->
+        <div v-if="showSettlementModal" class="absolute inset-0 z-50 bg-slate-800/90 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in">
+            <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-teal-50">
+                    <h3 class="font-bold text-teal-800 flex items-center gap-2"><i class="ph-fill ph-receipt"></i> 旅程結算報告</h3>
+                    <button @click="showSettlementModal = false" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-6">
+                    <!-- 1. 總覽 -->
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400 mb-1">總支出 Total</div>
+                        <div class="text-3xl font-bold text-slate-800 font-mono">{{ currencySymbol }}{{ totalExpense.toLocaleString() }}</div>
+                        <div class="text-xs text-slate-400 mt-1">
+                            平均每人約 {{ currencySymbol }}{{ Math.round(totalExpense / participants.length).toLocaleString() }}
+                        </div>
+                    </div>
+
+                    <!-- 2. 轉帳方案 (最重要) -->
+                    <div>
+                        <h4 class="text-xs font-bold text-teal-600 uppercase mb-2 border-b border-teal-100 pb-1">最終轉帳方案 (誰給誰錢)</h4>
+                        <div v-if="settlementPlan.length > 0" class="space-y-2">
+                            <div v-for="(plan, idx) in settlementPlan" :key="idx" class="flex justify-between items-center bg-teal-50 p-3 rounded-xl border border-teal-100">
+                                <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                                    <span class="text-red-500">{{ plan.from }}</span>
+                                    <i class="ph-bold ph-arrow-right text-xs text-slate-300"></i>
+                                    <span class="text-teal-600">{{ plan.to }}</span>
+                                </div>
+                                <div class="font-mono font-bold text-slate-800">{{ currencySymbol }}{{ plan.amount.toLocaleString() }}</div>
+                            </div>
+                        </div>
+                        <div v-else class="text-center text-sm text-slate-400 py-2">目前沒有需要轉帳的款項</div>
+                    </div>
+
+                    <!-- 3. 詳細明細 -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase mb-2 border-b border-slate-100 pb-1">個人收支明細</h4>
+                        <div class="space-y-2 text-sm">
+                            <div v-for="p in participants" :key="p" class="flex justify-between items-center py-1">
+                                <span class="font-bold text-slate-600">{{ p }}</span>
+                                <div class="text-right">
+                                    <div class="text-[10px] text-slate-400">代墊 {{ currencySymbol }}{{ paidByPerson[p]?.toLocaleString() || 0 }}</div>
+                                    <div class="text-[10px] text-slate-400">應付 {{ currencySymbol }}{{ Math.round(debtsMap[p] || 0).toLocaleString() }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-slate-100 bg-slate-50">
+                    <button @click="copySettlement" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-copy"></i> 複製結算文字
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 初始設定視窗 -->
+        <div v-if="showSetupModal" class="absolute inset-0 bg-teal-800/90 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-fade-in">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl relative">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-3"><i class="ph-duotone ph-airplane-tilt text-3xl text-teal-600"></i></div>
+                    <h2 class="text-2xl font-bold text-slate-800">建立新旅程</h2>
+                    <p class="text-sm text-slate-400">簡單幾步，開始規劃您的冒險！</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1 ml-1">目的地 (英文/中文)</label>
+                        <div class="relative">
+                            <input v-model="setup.destination" @blur="detectRate" type="text" placeholder="例如: Tokyo, Osaka" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-teal-500 font-bold">
+                            <button @click="detectRate" class="absolute right-3 top-3 text-teal-500 hover:text-teal-700"><i class="ph-bold ph-magnifying-glass"></i></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-slate-400 mb-1 ml-1">開始日期</label>
+                            <input v-model="setup.startDate" type="date" class="h-12 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 text-slate-700 focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1 ml-1">天數</label>
+                            <input v-model.number="setup.days" type="number" min="1" max="30" class="h-12 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 text-slate-700 focus:ring-2 focus:ring-teal-500 text-center font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1 ml-1 flex justify-between"><span>匯率 ({{ setup.currency || '外幣' }}:台幣)</span><span v-if="isRateLoading" class="text-teal-500 animate-pulse">抓取中...</span></label>
+                        <input v-model.number="setup.rate" type="number" step="0.001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 focus:ring-2 focus:ring-teal-500 font-mono text-right">
+                    </div>
+                    <button @click="initTrip" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 rounded-xl shadow-lg transform active:scale-95 transition flex items-center justify-center gap-2 mt-2">開始規劃 <i class="ph-bold ph-arrow-right"></i></button>
+                    <button v-if="tripList.length>0" @click="showSetupModal = false" class="w-full text-slate-400 text-xs py-2 hover:text-slate-600">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast 通知 -->
+        <transition name="toast">
+            <div v-if="toast.show" class="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-800/90 backdrop-blur text-white px-4 py-2 rounded-full shadow-xl flex items-center gap-2 text-sm font-medium">
+                <i class="ph-fill ph-check-circle text-teal-400"></i> {{ toast.message }}
+            </div>
+        </transition>
+
+    </div>
+
+    <script type="module">
+        import { createApp, ref, computed, watch, onMounted, nextTick, reactive } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js'
+        
+        createApp({
+            setup() {
+                const viewMode = ref('plan');
+                const currentDayIdx = ref(0);
+                const isOnline = ref(false);
+                const isDynamicMode = ref(false); // 新增：控制動態檢視模式
+
+                // 多旅程
+                const showTripMenu = ref(false);
+                const tripList = ref([]);
+                const currentTripId = ref(null);
+                const showSetupModal = ref(false);
+                const showSettlementModal = ref(false); // 新增：結算報告 Modal 控制
+                const toast = reactive({ show: false, message: '' });
+                const saveStatus = ref('saved'); // saved, saving, error
+                const saveStatusText = computed(() => {
+                    if (saveStatus.value === 'saving') return '儲存中...';
+                    if (saveStatus.value === 'error') return '儲存失敗';
+                    return '已儲存';
+                });
+
+                // PWA Install Prompt
+                const installPrompt = ref(null);
+
+                // Backup/Restore
+                const fileInput = ref(null);
+
+                // 資料
+                const days = ref([]);
+                const expenses = ref([]);
+                const souvenirs = ref([]); // 新增：伴手禮清單
+                const packingList = ref([]); // 新增：行李清單
+                const participants = ref(['我', '旅伴A']);
+                const participantsStr = ref('我, 旅伴A');
+                const exchangeRate = ref(0.215);
+                const newExpense = ref({ item: '', amount: '', payer: '我', type: 'split', forWhom: '' });
+                const newSouvenir = ref({ name: '', price: '', location: '', note: '', image: null }); // 新增：新伴手禮輸入
+                const newPackingItem = ref({ text: '', category: '一般' }); // 新增：行李輸入
+                const viewImage = ref(null);
+
+                // Packing Categories
+                const packingCategories = ref(['重要證件', '衣物飾品', '電子產品', '盥洗保養', '醫藥隨身', '其他雜項']);
+                
+                const activePackingCategories = computed(() => {
+                    const used = new Set(packingList.value.map(i => i.category));
+                    // Always ensure default categories are available for sorting/display order if needed
+                    return packingCategories.value.filter(c => used.has(c) || true); // Currently showing all for structure
+                });
+                
+                const packingProgress = computed(() => {
+                    if (packingList.value.length === 0) return 0;
+                    const checked = packingList.value.filter(i => i.checked).length;
+                    return Math.round((checked / packingList.value.length) * 100);
+                });
+
+                // 暫存與設定
+                const isRateLoading = ref(false);
+                const weather = ref({ temp: null, icon: 'ph-sun', code: 0, location: '', daily: [] });
+                const setup = ref({ destination: 'Fukuoka', startDate: '2026-01-08', days: 6, rate: 0.215, currency: 'JPY', langCode: 'ja', langName: '日文', countryCode: 'jp' });
+
+                // 智慧推薦系統
+                const recommendationsMap = reactive({});
+                const isSearchingRecs = ref(false);
+                const searchTargetIndex = ref('');
+
+                // 核心存檔邏輯 (獨立出來)
+                const saveToLocal = () => {
+                    if (!currentTripId.value) return;
+                    saveStatus.value = 'saving';
+                    try {
+                        localStorage.setItem(`${currentTripId.value}_days`, JSON.stringify(days.value));
+                        localStorage.setItem(`${currentTripId.value}_exp`, JSON.stringify(expenses.value));
+                        localStorage.setItem(`${currentTripId.value}_rate`, exchangeRate.value.toString());
+                        localStorage.setItem(`${currentTripId.value}_users`, participantsStr.value);
+                        localStorage.setItem(`${currentTripId.value}_gifts`, JSON.stringify(souvenirs.value)); // Save gifts
+                        localStorage.setItem(`${currentTripId.value}_packing`, JSON.stringify(packingList.value)); // Save packing
+                        
+                        setTimeout(() => { saveStatus.value = 'saved'; }, 800);
+                    } catch (e) {
+                        console.error('Storage full', e);
+                        saveStatus.value = 'error';
+                    }
+                };
+
+                // Watchers for Auto-Save (Moved to top level setup for better reliability)
+                watch([days, expenses, exchangeRate, participantsStr, souvenirs, packingList], () => {
+                    saveToLocal();
+                }, { deep: true });
+
+                // --- Computed ---
+                const currentDay = computed(() => days.value[currentDayIdx.value] || {items:[], flight:null, date:'', title:''});
+                const totalExpense = computed(() => expenses.value.reduce((sum, item) => sum + item.amount, 0));
+                
+                // 計算每個人「墊付」(實際掏出) 的金額
+                const paidByPerson = computed(() => {
+                    const map = {};
+                    participants.value.forEach(p => map[p] = 0);
+                    expenses.value.forEach(e => { if (map[e.payer] === undefined) map[e.payer] = 0; map[e.payer] += e.amount; });
+                    return map;
+                });
+
+                // 計算每個人「應付」的金額 (Debt)
+                const debtsMap = computed(() => {
+                    const debts = {};
+                    participants.value.forEach(p => debts[p] = 0);
+                    expenses.value.forEach(e => {
+                        if (e.type === 'advance' && e.forWhom) {
+                            if (debts[e.forWhom] !== undefined) debts[e.forWhom] += e.amount;
+                        } else {
+                            const splitAmount = e.amount / participants.value.length;
+                            participants.value.forEach(p => debts[p] += splitAmount);
+                        }
+                    });
+                    return debts;
+                });
+
+                // 計算結帳方案
+                const settlementPlan = computed(() => {
+                    if (totalExpense.value === 0) return [];
+                    
+                    let balances = participants.value.map(p => ({ 
+                        name: p, 
+                        val: (paidByPerson.value[p] || 0) - (debtsMap.value[p] || 0) 
+                    }));
+
+                    let debtors = balances.filter(b => b.val < -1).sort((a, b) => a.val - b.val);
+                    let creditors = balances.filter(b => b.val > 1).sort((a, b) => b.val - a.val);
+                    
+                    const result = [];
+                    let i = 0; let j = 0;
+                    while (i < debtors.length && j < creditors.length) {
+                        let debtor = debtors[i];
+                        let creditor = creditors[j];
+                        
+                        let amount = Math.min(Math.abs(debtor.val), creditor.val);
+                        amount = Math.round(amount);
+                        
+                        if (amount > 0) result.push({ from: debtor.name, to: creditor.name, amount: amount });
+                        
+                        debtor.val += amount; 
+                        creditor.val -= amount;
+                        
+                        if (Math.abs(debtor.val) < 1) i++;
+                        if (creditor.val < 1) j++;
+                    }
+                    return result;
+                });
+
+                const currencyLabel = computed(() => setup.value.currency || '外幣');
+                const currencySymbol = computed(() => {
+                    const map = { 'JPY': '¥', 'CNY': '¥', 'USD': '$', 'EUR': '€', 'KRW': '₩', 'GBP': '£', 'TWD': 'NT$', 'HKD': 'HK$', 'THB': '฿', 'VND': '₫' };
+                    return map[setup.value.currency] || '$';
+                });
+                const weatherDisplay = computed(() => {
+                    if (!currentDay.value || !currentDay.value.fullDate || weather.value.daily.length === 0) {
+                        return { temp: weather.value.temp !== null ? `${weather.value.temp}°` : '--', icon: weather.value.icon || 'ph-sun', label: `${setup.value.destination || '當地'} (目前)`, isForecast: false };
+                    }
+                    const targetDate = currentDay.value.fullDate;
+                    const idx = weather.value.daily.time.indexOf(targetDate);
+                    if (idx !== -1) {
+                        const max = Math.round(weather.value.daily.temperature_2m_max[idx]);
+                        const min = Math.round(weather.value.daily.temperature_2m_min[idx]);
+                        return { temp: `${min}° - ${max}°`, icon: getWeatherIcon(weather.value.daily.weathercode[idx]), label: `${setup.value.destination} (預報)`, isForecast: true };
+                    }
+                    return { temp: weather.value.temp !== null ? `${weather.value.temp}°` : '--', icon: weather.value.icon || 'ph-sun', label: `${setup.value.destination} (目前)`, isForecast: false };
+                });
+
+                // --- Helpers ---
+                const generateId = () => 'trip_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+                const getWeatherIcon = (c) => { if (c===0) return 'ph-sun'; if (c<4) return 'ph-cloud-sun'; if (c<50) return 'ph-cloud-fog'; if (c<70) return 'ph-cloud-rain'; return 'ph-cloud'; };
+                const getTimePeriod = (t) => { if(!t) return '時間'; const h=parseInt(t.split(':')[0]); return h<5?'凌晨':h<11?'上午':h<14?'中午':h<18?'下午':'晚上'; };
+                const toggleFlightCard = () => {
+                     if (currentDay.value.flight) { if(confirm('移除航班?')) currentDay.value.flight = null; }
+                     else { currentDay.value.flight = { type: 'arrival', startTime: '10:00', startAirport: 'TPE', number: 'FLIGHT', endTime: '14:00', endAirport: 'DEST', arrivalOffset: 0 }; }
+                };
+                const getDotColor = (t) => t==='food'?'bg-orange-400':t==='shop'?'bg-pink-400':t==='flight'?'bg-blue-500':t==='sleep'?'bg-indigo-400':'bg-teal-500';
+                const updateParticipants = () => { participants.value = participantsStr.value.split(',').map(s=>s.trim()).filter(s=>s); };
+                const updateDate = (e, day) => {
+                    const val = e.target.value; if(!val) return;
+                    day.fullDate = val;
+                    const d = new Date(val);
+                    if(isNaN(d.getTime())) return;
+                    const w = ['日','一','二','三','四','五','六'][d.getDay()];
+                    const mm = d.getMonth()+1; const dd = d.getDate();
+                    day.date = `${mm < 10 ? '0'+mm : mm}/${dd < 10 ? '0'+dd : dd} (${w})`;
+                    day.shortDate = `${mm}/${dd}`;
+                };
+                const showToast = (msg) => {
+                    toast.message = msg;
+                    toast.show = true;
+                    setTimeout(() => toast.show = false, 2000);
+                };
+
+                // --- Core ---
+                const addItem = () => {
+                    let nextTime = '';
+                    if (currentDay.value.items.length > 0) {
+                        const lastItem = currentDay.value.items[currentDay.value.items.length - 1];
+                        if (lastItem.time) {
+                            const [h, m] = lastItem.time.split(':').map(Number);
+                            const d = new Date(); d.setHours(h); d.setMinutes(m);
+                            d.setHours(d.getHours() + 1); // Auto increment 1 hour
+                            nextTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                        }
+                    }
+                    currentDay.value.items.push({ time: nextTime, type: 'spot', activity: '', location: '', note: '', subItems: [] });
+                };
+                
+                const removeItem = (idx) => currentDay.value.items.splice(idx, 1);
+                const addDay = () => days.value.push({ date: `Day ${days.value.length+1}`, title: '', items: [] });
+                const removeCurrentDay = () => { if(days.value.length>1 && confirm('刪除?')) days.value.splice(currentDayIdx.value, 1); };
+                const getGoogleMapLink = (loc) => loc ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc)}` : '#';
+                
+                const addExpense = () => { 
+                    if(newExpense.value.item && newExpense.value.amount) { 
+                        // Validation: If type is advance, must select forWhom
+                        if (newExpense.value.type === 'advance' && !newExpense.value.forWhom) {
+                            showToast('請選擇幫誰墊錢');
+                            return;
+                        }
+                        
+                        expenses.value.unshift({...newExpense.value}); 
+                        
+                        // Reset form but keep payer for convenience
+                        newExpense.value.item=''; 
+                        newExpense.value.amount=''; 
+                        newExpense.value.type = 'split';
+                        newExpense.value.forWhom = '';
+                    }
+                };
+                const removeExpense = (idx) => expenses.value.splice(idx, 1);
+                
+                // Add Item Moving Logic
+                const moveItem = (index, direction) => {
+                    const items = currentDay.value.items;
+                    const newIndex = index + direction;
+                    if (newIndex >= 0 && newIndex < items.length) {
+                        const item = items.splice(index, 1)[0];
+                        items.splice(newIndex, 0, item);
+                    }
+                };
+                
+                const sortItems = () => {
+                    currentDay.value.items.sort((a, b) => {
+                        if (!a.time) return 1;
+                        if (!b.time) return -1;
+                        return a.time.localeCompare(b.time);
+                    });
+                    showToast('行程已按時間排序');
+                };
+
+                // --- Souvenir Functions ---
+                const addSouvenir = () => {
+                    if (newSouvenir.value.name) {
+                        souvenirs.value.unshift({...newSouvenir.value});
+                        newSouvenir.value = { name: '', price: '', location: '', note: '', image: null };
+                        showToast('已加入伴手禮清單');
+                    } else {
+                        showToast('請輸入禮物名稱');
+                    }
+                };
+                
+                const removeSouvenir = (idx) => {
+                    if(confirm('確定刪除此項目？')) {
+                        souvenirs.value.splice(idx, 1);
+                    }
+                };
+                
+                const compressImage = (file) => {
+                    return new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.readAsDataURL(file);
+                        reader.onload = (e) => {
+                            const img = new Image();
+                            img.src = e.target.result;
+                            img.onload = () => {
+                                const canvas = document.createElement('canvas');
+                                const MAX_WIDTH = 500;
+                                let width = img.width;
+                                let height = img.height;
+
+                                if (width > MAX_WIDTH) {
+                                    height *= MAX_WIDTH / width;
+                                    width = MAX_WIDTH;
+                                }
+                                canvas.width = width;
+                                canvas.height = height;
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0, width, height);
+                                resolve(canvas.toDataURL('image/jpeg', 0.7));
+                            };
+                        };
+                    });
+                };
+
+                const handleImageUpload = async (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const compressed = await compressImage(file);
+                        newSouvenir.value.image = compressed;
+                    }
+                };
+                
+                // --- Packing Functions ---
+                const addPackingItem = () => {
+                    if(newPackingItem.value.text) {
+                        packingList.value.push({
+                            id: Date.now(),
+                            text: newPackingItem.value.text,
+                            category: newPackingItem.value.category,
+                            checked: false
+                        });
+                        newPackingItem.value.text = '';
+                    }
+                };
+                
+                const removePackingItem = (id) => {
+                    packingList.value = packingList.value.filter(i => i.id !== id);
+                };
+                
+                const togglePackingItem = (item) => {
+                    item.checked = !item.checked;
+                };
+
+                // --- Export Function ---
+                const exportTrip = (trip) => {
+                    // Try to load detailed data from localStorage if it exists
+                    let tripDays = [];
+                    const localDays = localStorage.getItem(`${trip.id}_days`);
+                    if (localDays) {
+                        tripDays = JSON.parse(localDays);
+                    } else if (trip.id === 'fukuoka_2026') {
+                         tripDays = loadFukuokaTrip();
+                    }
+
+                    // *** Load Gifts with Fallback Priority ***
+                    // If export is called for current trip, use memory state, otherwise use local storage
+                    let tripGifts = [];
+                    if (trip.id === currentTripId.value) {
+                         tripGifts = souvenirs.value;
+                    } else {
+                         const localGifts = localStorage.getItem(`${trip.id}_gifts`);
+                         if (localGifts) tripGifts = JSON.parse(localGifts);
+                         else if (trip.id === 'fukuoka_2026') {
+                             tripGifts = [
+                                { name: 'Royce開心果巧克力', price: 0, location: '機場', note: '必買' },
+                                { name: '砂糖樹', price: 0, location: '博多車站', note: '' },
+                                { name: '努努雞', price: 0, location: '博多車站', note: '冷炸雞' }
+                            ];
+                         }
+                    }
+
+                    if (!tripDays || tripDays.length === 0) {
+                        showToast('找不到行程資料');
+                        return;
+                    }
+
+                    let text = `✈️ ${trip.destination || '旅遊行程'} (${trip.startDate})\n\n`;
+                    
+                    tripDays.forEach(day => {
+                        text += `📅 ${day.date} ${day.title}\n`;
+                        if (day.flight) {
+                            text += `   🛫 ${day.flight.startTime} ${day.flight.startAirport} -> ${day.flight.endTime} ${day.flight.endAirport} (${day.flight.number})\n`;
+                        }
+                        day.items.forEach(item => {
+                            const icon = item.type === 'food' ? '🍴' : item.type === 'shop' ? '🛍️' : item.type === 'transport' ? '🚇' : item.type === 'sleep' ? '🛌' : '📍';
+                            text += `   ${item.time || '--:--'} ${icon} ${item.activity}\n`;
+                            if (item.location) text += `       @ ${item.location}\n`;
+                            // Export subItems
+                            if (item.subItems && item.subItems.length > 0) {
+                                item.subItems.forEach(sub => {
+                                    text += `       - ${sub.text}\n`;
+                                });
+                            }
+                        });
+                        text += '\n';
+                    });
+
+                    // *** Append Gifts to Text ***
+                    if (tripGifts && tripGifts.length > 0) {
+                        text += `🎁 伴手禮清單\n`;
+                        tripGifts.forEach(g => {
+                            text += `   ☐ ${g.name}`;
+                            if (g.location) text += ` @ ${g.location}`;
+                            if (g.price) text += ` ($${g.price})`;
+                            if (g.note) text += ` (${g.note})`;
+                            text += `\n`;
+                        });
+                        text += `\n`;
+                    }
+
+                    // Copy to clipboard
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('行程已複製！可直接貼上 Line');
+                    } catch (err) {
+                        showToast('複製失敗');
+                    }
+                    document.body.removeChild(textArea);
+                };
+
+                // --- Copy Function ---
+                const copySettlement = () => {
+                    let text = `📊 ${setup.value.destination} 旅程結算\n`;
+                    text += `總支出: ${currencySymbol.value}${totalExpense.value.toLocaleString()}\n`;
+                    text += `匯率: 1 ${setup.value.currency} = ${exchangeRate.value} TWD\n\n`;
+                    
+                    if (settlementPlan.value.length > 0) {
+                        text += `[ 建議轉帳方案 ]\n`;
+                        settlementPlan.value.forEach(plan => {
+                            text += `👉 ${plan.from} 給 ${plan.to}: ${currencySymbol.value}${plan.amount.toLocaleString()}\n`;
+                        });
+                    } else {
+                        text += `無需轉帳，大家都結清了！\n`;
+                    }
+                    
+                    text += `\n[ 個人明細 ]\n`;
+                    participants.value.forEach(p => {
+                        const paid = paidByPerson.value[p] || 0;
+                        const debt = Math.round(debtsMap.value[p] || 0);
+                        text += `${p}: 代墊 ${paid}, 應付 ${debt}\n`;
+                    });
+
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('結算報告已複製！');
+                    } catch (err) {
+                        showToast('複製失敗');
+                    }
+                    document.body.removeChild(textArea);
+                };
+
+                // --- Backup / Restore ---
+                const downloadBackup = () => {
+                    const data = {};
+                    const index = localStorage.getItem('travel_app_index');
+                    if(index) data['travel_app_index'] = index;
+                    
+                    if(tripList.value.length > 0) {
+                        tripList.value.forEach(trip => {
+                            // 新增 _gifts 鍵值
+                            const keys = [`${trip.id}_days`, `${trip.id}_exp`, `${trip.id}_users`, `${trip.id}_rate`, `${trip.id}_config`, `${trip.id}_gifts`, `${trip.id}_packing`];
+                            keys.forEach(k => {
+                                const v = localStorage.getItem(k);
+                                if(v) data[k] = v;
+                            });
+                        });
+                    }
+                    
+                    const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `travel_backup_${new Date().toISOString().split('T')[0]}.json`;
+                    a.click();
+                };
+
+                const triggerRestore = () => fileInput.value.click();
+
+                const restoreBackup = (event) => {
+                    const file = event.target.files[0];
+                    if(!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+                            alert('資料還原成功！網頁將重新整理。');
+                            location.reload();
+                        } catch(err) {
+                            alert('檔案格式錯誤');
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+
+                // --- Pre-load Specific Trip Data (Fukuoka 2026) ---
+                const loadFukuokaTrip = () => {
+                    const fukuokaData = [
+                        {
+                            date: "01/08 (四)", shortDate: "01/08", fullDate: "2026-01-08", title: "抵達福岡 / 市區漫遊",
+                            flight: { startTime: '08:10', startAirport: 'TPE', number: 'IT246', endTime: '11:15', endAirport: 'HSG', arrivalOffset: 0 },
+                            items: [
+                                { time: "11:30", type: "transport", activity: "佐賀機場接駁", location: "佐賀機場", note: "巴士前往JR佐賀站" },
+                                { time: "11:40", type: "transport", activity: "前往博多", location: "JR佐賀站", note: "特急約40分鐘" },
+                                { time: "12:30", type: "food", activity: "午餐: 博多牛腸鍋", location: "博多牛雜鍋前田屋 博多店", note: "或 博多牛腸鍋 樂天地" },
+                                { time: "15:00", type: "sleep", activity: "Check-in 住宿", location: "博多格蘭德公寓", note: "4 Chome-4-12 Higashihie, 博多" },
+                                { 
+                                    time: "16:00", type: "shop", activity: "天神購物圈", location: "天神地下街", note: "逛街行程",
+                                    subItems: [
+                                        { text: "福岡PARCO (膽大黨展)" },
+                                        { text: "福岡三越" },
+                                        { text: "警固神社" },
+                                        { text: "Mont-bell 福岡天神店" }
+                                    ]
+                                },
+                                { time: "18:30", type: "food", activity: "晚餐: 辛辛拉麵", location: "ShinShin拉麵", note: "" },
+                                { 
+                                    time: "19:30", type: "spot", activity: "博多車站周邊", location: "博多車站", note: "夜間行程",
+                                    subItems: [
+                                        { text: "前廣場聖誕燈飾" },
+                                        { text: "十日惠比須神社 (祭典屋台)" },
+                                        { text: "駿河屋 博多マルイ店 (逛到21:00)" },
+                                        { text: "指南針 (らしんばん)" }
+                                    ]
+                                },
+                                { 
+                                    time: "21:00", type: "food", activity: "宵夜點心", location: "博多車站", note: "麵包控",
+                                    subItems: [
+                                        { text: "Mutsukado麵包店 (到21:00)" },
+                                        { text: "il FORNO del Mignon 可頌 (到23:00)" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            date: "01/09 (五)", shortDate: "01/09", fullDate: "2026-01-09", title: "阿蘇火山一日遊 (KKday)",
+                            items: [
+                                { time: "07:50", type: "spot", activity: "集合 (KKday一日遊)", location: "博多車站", note: "準時集合" },
+                                { time: "11:00", type: "spot", activity: "阿蘇火山 / 草千里", location: "阿蘇山", note: "欣賞壯觀火山口" },
+                                { time: "14:20", type: "spot", activity: "高千穗峽", location: "高千穗峽", note: "划船體驗" },
+                                { time: "18:00", type: "food", activity: "晚餐: 燒肉", location: "燒肉 大東園 本店", note: "回到博多市區" }
+                            ]
+                        },
+                        {
+                            date: "01/10 (六)", shortDate: "01/10", fullDate: "2026-01-10", title: "太宰府 / 購物日",
+                            items: [
+                                { time: "09:30", type: "spot", activity: "太宰府天滿宮", location: "太宰府天滿宮", note: "必吃梅枝餅、最中大福 天山" },
+                                { time: "11:30", type: "food", activity: "午餐: 水炊雞肉鍋", location: "博多華味鳥 博多站前店", note: "或 Yagura 豬排飯" },
+                                { 
+                                    time: "13:00", type: "shop", activity: "博多運河城 & 周邊", location: "博多運河城", note: "購物馬拉松",
+                                    subItems: [
+                                        { text: "櫛田神社" },
+                                        { text: "住吉神社" },
+                                        { text: "On球鞋" },
+                                        { text: "GAMERS 博多店" },
+                                        { text: "紀伊國屋 福岡" },
+                                        { text: "gashacoco 扭蛋專門店" },
+                                        { text: "BOOKOFF 福岡博多口店" },
+                                        { text: "安麗美特" },
+                                        { text: "寶可夢中心" }
+                                    ]
+                                },
+                                { time: "16:00", type: "food", activity: "點心時間", location: "博多運河城或天神", note: "明太子法國麵包" },
+                                { 
+                                    time: "19:00", type: "spot", activity: "Lalaport / 夜景", location: "LaLaport 福岡", note: "",
+                                    subItems: [
+                                        { text: "實物大鋼彈立像" },
+                                        { text: "福岡塔" },
+                                        { text: "中洲屋台橫丁" },
+                                        { text: "Hakata seafood Uoden (明太子鮭魚卵丼)" }
+                                    ]
+                                },
+                                { 
+                                    time: "20:00", type: "food", activity: "晚餐: 屋台料理", location: "中洲屋台", note: "體驗在地文化",
+                                    subItems: [
+                                        { text: "スタミナ鉄板 (開到22:00)" },
+                                        { text: "The Full Full Hakata (麵包, 開到23:00)" }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            date: "01/11 (日)", shortDate: "01/11", fullDate: "2026-01-11", title: "前往由布院",
+                            items: [
+                                { time: "08:30", type: "food", activity: "早餐", location: "The Full Full Hakata", note: "明太子麵包" },
+                                { time: "09:30", type: "transport", activity: "特急 由布院之森", location: "博多車站", note: "JR九州紅色Logo服務站對面" },
+                                { time: "12:30", type: "sleep", activity: "寄放行李 / Check-in", location: "由布院別莊四季彩酒店", note: "788-2 Yufuin-cho Kawakami" },
+                                { time: "12:30", type: "food", activity: "午餐: 烏龍麵", location: "烏龍麵 こはる", note: "或 お食事処 だるま" },
+                                { 
+                                    time: "13:30", type: "spot", activity: "湯之坪街道散策", location: "湯之坪街道", note: "吃吃喝喝",
+                                    subItems: [
+                                        { text: "金賞可樂餅" },
+                                        { text: "史努比茶屋" },
+                                        { text: "Miffy 麵包店" },
+                                        { text: "由布院童話村" },
+                                        { text: "由布院彩色玻璃美術館" },
+                                        { text: "湯布院昭和館" }
+                                    ]
+                                },
+                                { 
+                                    time: "15:00", type: "food", activity: "甜點時間", location: "Milch", note: "濃郁布丁、起司蛋糕",
+                                    subItems: [
+                                        { text: "鞠智 cucuchi (銅鑼燒)" },
+                                        { text: "吉吾炸雞" },
+                                        { text: "日本茶5toku" },
+                                        { text: "tèlato抹茶義式冰淇淋" }
+                                    ]
+                                },
+                                { time: "18:30", type: "food", activity: "晚餐: 釜飯", location: "由布釜飯 心 金鱗湖本店", note: "若排隊太長改吃其他" },
+                                { time: "20:00", type: "spot", activity: "泡溫泉", location: "由布院別莊四季彩酒店", note: "秘湯 天地のしずく" }
+                            ]
+                        },
+                        {
+                            date: "01/12 (一)", shortDate: "01/12", fullDate: "2026-01-12", title: "日田 / 佐賀",
+                            items: [
+                                { time: "07:00", type: "spot", activity: "金鱗湖晨霧", location: "金鱗湖", note: "早晨散步" },
+                                { time: "09:00", type: "food", activity: "飯店早餐", location: "由布院別莊四季彩酒店", note: "" },
+                                { time: "10:00", type: "transport", activity: "前往日田", location: "日田市", note: "前往進擊的巨人聖地" },
+                                { 
+                                    time: "11:00", type: "spot", activity: "進擊的巨人巡禮", location: "大山水壩", note: "銅像 / 博物館",
+                                    subItems: [
+                                       { text: "大山水壩 (銅像)" },
+                                       { text: "進擊的巨人 in HITA 博物館" }
+                                    ]
+                                },
+                                { time: "13:00", type: "food", activity: "午餐: 日田炒麵", location: "想夫恋 或 三久", note: "日田名物" },
+                                { time: "14:30", type: "transport", activity: "前往佐賀", location: "佐賀市", note: "移動" },
+                                { time: "16:00", type: "sleep", activity: "Check-in 住宿", location: "HOTEL fah", note: "2 Chome-6-7 Ekimae Chuo" },
+                                { time: "15:30", type: "spot", activity: "佐賀城本丸歷史館", location: "佐賀城本丸歷史館", note: "歷史巡禮" },
+                                { time: "18:00", type: "food", activity: "晚餐: 佐賀牛", location: "佐賀牛燒肉 季樂本店", note: "佐賀知名和牛" }
+                            ]
+                        },
+                        {
+                            date: "01/13 (二)", shortDate: "01/13", fullDate: "2026-01-13", title: "返程",
+                            flight: { startTime: '11:25', startAirport: 'HSG', number: 'IT247', endTime: '13:05', endAirport: 'TPE', arrivalOffset: 0 },
+                            items: [
+                                { time: "08:00", type: "food", activity: "早餐", location: "佐賀市區", note: "自理" },
+                                { time: "09:00", type: "transport", activity: "前往機場", location: "佐賀機場", note: "準備登機" }
+                            ]
+                        }
+                    ];
+                    return fukuokaData;
+                };
+
+                // --- LBS 推薦功能 ---
+                const searchNearby = async (item, idx) => {
+                    if (!item.location || !['food', 'spot', 'transport'].includes(item.type)) return;
+                    
+                    const key = `${currentDayIdx.value}-${idx}`;
+                    searchTargetIndex.value = key;
+                    isSearchingRecs.value = true;
+                    recommendationsMap[key] = []; 
+
+                    try {
+                        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(item.location)}&limit=1`);
+                        const geoData = await geoRes.json();
+                        
+                        if (geoData && geoData.length > 0) {
+                            const lat = geoData[0].lat;
+                            const lon = geoData[0].lon;
+                            
+                            // Determine query based on type
+                            let query = 'restaurant';
+                            if (item.type === 'spot') query = 'tourist attraction';
+                            if (item.type === 'transport') query = 'station';
+
+                            const finalQuery = `${query} near ${item.location}`;
+                            const searchRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(finalQuery)}&limit=4`);
+                            const searchData = await searchRes.json();
+                            
+                            recommendationsMap[key] = searchData.map(place => ({
+                                name: place.name || place.display_name.split(',')[0], 
+                                location: place.name || place.display_name.split(',')[0], // Use name as location
+                                note: '推薦地點'
+                            }));
+                            
+                            if (recommendationsMap[key].length === 0) {
+                                recommendationsMap[key] = [{ name: '找不到推薦，請嘗試更精確地點', location: item.location, note: '' }];
+                            }
+                        }
+                    } catch (e) {
+                        console.error("推薦搜尋失敗", e);
+                    } finally {
+                        isSearchingRecs.value = false;
+                        searchTargetIndex.value = '';
+                    }
+                };
+                
+                const applyRecommendation = (item, rec) => {
+                    // 原本是覆蓋，現在改為在下方插入新項目
+                    // 找到目前項目的索引
+                    const idx = currentDay.value.items.indexOf(item);
+                    
+                    if (idx !== -1) {
+                        // 在目前項目下方插入一個新項目
+                        currentDay.value.items.splice(idx + 1, 0, {
+                            time: item.time, // 沿用時間或可留白
+                            type: item.type, // 沿用類型
+                            activity: rec.name, // 填入推薦名稱
+                            location: rec.name, // 填入推薦地點
+                            note: '推薦新增',
+                            subItems: []
+                        });
+                        showToast('已新增推薦行程');
+                    }
+                };
+
+                // --- Auto Detect ---
+                const countryInfoMap = { 'jp': {c:'JPY',l:'ja',n:'日文'}, 'kr': {c:'KRW',l:'ko',n:'韓文'}, 'us': {c:'USD',l:'en',n:'英文'}, 'cn': {c:'CNY',l:'zh-CN',n:'簡中'}, 'th': {c:'THB',l:'th',n:'泰文'} };
+                const detectRate = async () => {
+                    if(!setup.value.destination) return;
+                    isRateLoading.value = true;
+                    try {
+                        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(setup.value.destination)}&limit=1&addressdetails=1`);
+                        const geoData = await geoRes.json();
+                        if(geoData?.[0]?.address?.country_code) {
+                            const cc = geoData[0].address.country_code.toLowerCase();
+                            setup.value.countryCode = cc; // 儲存國家代碼
+                            const info = countryInfoMap[cc] || {c:'USD',l:'en',n:'英文'};
+                            setup.value.currency = info.c; setup.value.langCode = info.l; setup.value.langName = info.n;
+                            if(info.c === 'TWD') setup.value.rate = 1;
+                            else {
+                                const rRes = await fetch(`https://api.exchangerate-api.com/v4/latest/${info.c}`);
+                                const rData = await rRes.json();
+                                if(rData?.rates?.TWD) setup.value.rate = rData.rates.TWD;
+                            }
+                        }
+                    } catch(e) {} finally { isRateLoading.value = false; }
+                };
+
+                // --- Weather ---
+                const fetchWeather = async (locName) => {
+                    try {
+                        weather.value.location = locName;
+                        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locName)}&limit=1`);
+                        const geoData = await geoRes.json();
+                        if(geoData?.[0]) {
+                            const {lat, lon} = geoData[0];
+                            const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&forecast_days=16`);
+                            const wData = await wRes.json();
+                            weather.value.temp = Math.round(wData.current_weather.temperature);
+                            weather.value.icon = getWeatherIcon(wData.current_weather.weathercode);
+                            if(wData.daily) weather.value.daily = wData.daily;
+                        }
+                    } catch(e) { weather.value.temp = '--'; }
+                };
+
+                // --- Trip Management ---
+                const loadTripList = () => {
+                    const list = localStorage.getItem('travel_app_index');
+                    if (list) {
+                        tripList.value = JSON.parse(list);
+                    } else {
+                        // Init default Fukuoka trip if no history
+                        const fukuokaId = 'fukuoka_2026';
+                        const fukuokaMeta = { id: fukuokaId, destination: '2026 福岡/由布院', startDate: '2026-01-08', daysCount: 6 };
+                        tripList.value = [fukuokaMeta];
+                        
+                        localStorage.setItem(`${fukuokaId}_days`, JSON.stringify(loadFukuokaTrip()));
+                        localStorage.setItem(`${fukuokaId}_config`, JSON.stringify({ destination: 'Fukuoka', startDate: '2026-01-08', days: 6, rate: 0.215, currency: 'JPY', langCode: 'ja', langName: '日文', countryCode: 'jp' }));
+                        
+                        // 伴手禮預載邏輯
+                        localStorage.setItem(`${fukuokaId}_gifts`, JSON.stringify([
+                            { name: 'Royce開心果巧克力', price: 0, location: '機場', note: '必買' },
+                            { name: '砂糖樹', price: 0, location: '博多車站', note: '' },
+                            { name: '努努雞', price: 0, location: '博多車站', note: '冷炸雞' }
+                        ]));
+                        
+                        saveTripList();
+                    }
+                };
+                const saveTripList = () => {
+                    localStorage.setItem('travel_app_index', JSON.stringify(tripList.value));
+                };
+                const createNewTrip = () => {
+                    setup.value = { destination: '', startDate: new Date().toISOString().split('T')[0], days: 5, rate: 0.215, currency: 'JPY', langCode: 'ja', langName: '日文', countryCode: 'jp' };
+                    showSetupModal.value = true;
+                    showTripMenu.value = false;
+                };
+                const initTrip = () => {
+                    if(!setup.value.destination) { alert('請輸入目的地'); return; }
+                    const newId = generateId();
+                    const newTripMeta = { id: newId, destination: setup.value.destination, startDate: setup.value.startDate, daysCount: setup.value.days };
+                    
+                    const newDays = [];
+                    const start = new Date(setup.value.startDate);
+                    const dNames = ['日','一','二','三','四','五','六'];
+                    for(let i=0; i<setup.value.days; i++) {
+                        const curr = new Date(start); curr.setDate(start.getDate()+i);
+                        const mm = curr.getMonth()+1; const dd = curr.getDate();
+                        const yyyy = curr.getFullYear();
+                        const fullDate = `${yyyy}-${mm < 10 ? '0'+mm : mm}-${dd < 10 ? '0'+dd : dd}`;
+                        newDays.push({
+                            date: `${mm < 10 ? '0'+mm : mm}/${dd < 10 ? '0'+dd : dd} (${dNames[curr.getDay()]})`,
+                            shortDate: `${mm}/${dd}`,
+                            fullDate: fullDate,
+                            title: i===0?'抵達 & 探索':'行程規劃',
+                            items: [], flight: null
+                        });
+                    }
+
+                    localStorage.setItem(`${newId}_days`, JSON.stringify(newDays));
+                    localStorage.setItem(`${newId}_exp`, '[]');
+                    localStorage.setItem(`${newId}_users`, '我, 旅伴A');
+                    localStorage.setItem(`${newId}_rate`, setup.value.rate.toString());
+                    localStorage.setItem(`${newId}_config`, JSON.stringify(setup.value));
+                    localStorage.setItem(`${newId}_gifts`, '[]'); // Initialize gifts
+
+                    tripList.value.unshift(newTripMeta);
+                    saveTripList();
+                    
+                    switchTrip(newId);
+                    showSetupModal.value = false;
+                };
+                const deleteTrip = (id) => {
+                    if(!confirm('確定刪除此行程？無法復原。')) return;
+                    tripList.value = tripList.value.filter(t => t.id !== id);
+                    saveTripList();
+                    localStorage.removeItem(`${id}_days`);
+                    localStorage.removeItem(`${id}_exp`);
+                    localStorage.removeItem(`${id}_users`);
+                    localStorage.removeItem(`${id}_rate`);
+                    localStorage.removeItem(`${id}_config`);
+                    localStorage.removeItem(`${id}_gifts`);
+                    if(currentTripId.value === id) {
+                        if(tripList.value.length > 0) switchTrip(tripList.value[0].id);
+                        else { days.value=[]; currentTripId.value=null; showSetupModal.value=true; }
+                    }
+                };
+                const switchTrip = (id) => {
+                    currentTripId.value = id;
+                    showTripMenu.value = false;
+                    const lDays = localStorage.getItem(`${id}_days`);
+                    const lExp = localStorage.getItem(`${id}_exp`);
+                    const lUsers = localStorage.getItem(`${id}_users`);
+                    const lRate = localStorage.getItem(`${id}_rate`);
+                    const lConf = localStorage.getItem(`${id}_config`);
+                    const lGifts = localStorage.getItem(`${id}_gifts`); // Load gifts
+
+                    if(lDays) days.value = JSON.parse(lDays);
+                    if(lExp) expenses.value = JSON.parse(lExp);
+                    if(lUsers) { participantsStr.value = lUsers; updateParticipants(); }
+                    if(lRate) exchangeRate.value = parseFloat(lRate);
+                    
+                    // Logic to inject defaults if missing for the specific demo trip
+                    if (id === 'fukuoka_2026' && (!lGifts || lGifts === '[]')) {
+                         const defaultGifts = [
+                            { name: 'Royce開心果巧克力', price: 0, location: '機場', note: '必買' },
+                            { name: '砂糖樹', price: 0, location: '博多車站', note: '' },
+                            { name: '努努雞', price: 0, location: '博多車站', note: '冷炸雞' }
+                        ];
+                        souvenirs.value = defaultGifts;
+                        // Save immediately to persist
+                        localStorage.setItem(`${id}_gifts`, JSON.stringify(defaultGifts));
+                    } else if (lGifts) {
+                        souvenirs.value = JSON.parse(lGifts);
+                    } else {
+                        souvenirs.value = [];
+                    }
+
+                    if(lConf) {
+                        const conf = JSON.parse(lConf);
+                        // 合併設定以確保新欄位 (如 countryCode) 存在
+                        setup.value = { ...setup.value, ...conf };
+                        // 針對舊資料補強
+                        if (!setup.value.countryCode && (setup.value.currency === 'JPY' || setup.value.destination.includes('Fukuoka'))) {
+                            setup.value.countryCode = 'jp';
+                        }
+                        fetchWeather(conf.destination);
+                    }
+                };
+
+                // --- PWA Installation ---
+                const installApp = async () => {
+                    if (!installPrompt.value) return;
+                    installPrompt.value.prompt();
+                    const { outcome } = await installPrompt.value.userChoice;
+                    if (outcome === 'accepted') {
+                        installPrompt.value = null;
+                    }
+                };
+
+                // --- Init ---
+                onMounted(() => {
+                    loadTripList();
+                    if (tripList.value.length > 0) {
+                        switchTrip(tripList.value[0].id);
+                    } else {
+                        showSetupModal.value = true;
+                    }
+                    
+                    // Watchers for Auto-Save
+                    watch([days, expenses, exchangeRate, participantsStr, souvenirs, packingList], () => {
+                        saveToLocal();
+                    }, { deep: true });
+
+                    // PWA prompt listener
+                    window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        installPrompt.value = e;
+                    });
+                });
+
+                return {
+                    viewMode, currentDayIdx, days, currentDay, participants, participantsStr, updateParticipants,
+                    getGoogleMapLink, addItem, removeItem, removeCurrentDay, addDay,
+                    expenses, newExpense, totalExpense, addExpense, removeExpense,
+                    paidByPerson, settlementPlan, debtsMap, exchangeRate,
+                    isOnline, getTimePeriod, weather,
+                    updateDate, showSetupModal, setup, initTrip, weatherDisplay, detectRate, isRateLoading, currencyLabel, currencySymbol, toggleFlightCard, getDotColor,
+                    showTripMenu, tripList, createNewTrip, switchTrip, deleteTrip, currentTripId, exportTrip, toast,
+                    searchNearby, recommendationsMap, isSearchingRecs, applyRecommendation, searchTargetIndex,
+                    installPrompt, installApp, showSettlementModal, copySettlement,
+                    downloadBackup, triggerRestore, restoreBackup, fileInput,
+                    souvenirs, newSouvenir, addSouvenir, removeSouvenir,
+                    handleImageUpload, viewImage,
+                    isDynamicMode, moveItem, sortItems,
+                    saveStatus, saveStatusText,
+                    packingList, newPackingItem, addPackingItem, removePackingItem, togglePackingItem, packingCategories, activePackingCategories, packingProgress
+                };
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
